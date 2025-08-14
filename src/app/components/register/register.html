@@ -1,0 +1,54 @@
+<div class="auth-container">
+    <div class="auth-form">
+        <mat-card class="auth-card">
+            <mat-card-header>
+                <mat-card-title>Create Account</mat-card-title>
+                <mat-card-subtitle>Please fill in your information to register</mat-card-subtitle>
+            </mat-card-header>
+
+            <mat-card-content>
+                <!-- Error Display -->
+                <div *ngIf="error()" class="error-message" role="alert">
+                    <mat-icon>error</mat-icon>
+                    <span>{{ error() }}</span>
+                </div>
+
+                <!-- Dynamic Form Component -->
+                <app-dynamic-form [formId]="formId()" [disabled]="submitting()" (formLoad)="onFormLoad($event)"
+                    (formChange)="onFormChange($event)" (formSubmit)="onFormSubmit($event)"
+                    (formError)="onFormError($event)">
+                </app-dynamic-form>
+
+                <!-- Loading State -->
+                <div *ngIf="loading()" class="loading-container">
+                    <mat-progress-spinner diameter="40"></mat-progress-spinner>
+                    <p>Loading registration form...</p>
+                </div>
+            </mat-card-content>
+
+            <mat-card-actions align="end">
+                <button mat-raised-button color="primary" type="submit" [disabled]="!canSubmit"
+                    (click)="onFormSubmit(formData())" class="submit-button">
+                    <mat-icon *ngIf="submitting()">hourglass_empty</mat-icon>
+                    <mat-icon *ngIf="!submitting()">person_add</mat-icon>
+                    {{ submitting() ? 'Creating Account...' : 'Create Account' }}
+                </button>
+
+                <button mat-button routerLink="/login" type="button" [disabled]="submitting()" class="login-link">
+                    <mat-icon>login</mat-icon>
+                    Already have an account? Sign In
+                </button>
+            </mat-card-actions>
+        </mat-card>
+
+        <!-- Form Status Indicator -->
+        <div *ngIf="formMetadata" class="form-status">
+            <p class="status-text">
+                <mat-icon [class]="formValid() ? 'valid-icon' : 'invalid-icon'">
+                    {{ formValid() ? 'check_circle' : 'cancel' }}
+                </mat-icon>
+                Form is {{ formValid() ? 'complete and valid' : 'incomplete or has errors' }}
+            </p>
+        </div>
+    </div>
+</div>

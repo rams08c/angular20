@@ -1,0 +1,84 @@
+import { Component, inject } from '@angular/core';
+import {
+  FormBuilder,
+  FormGroup,
+  ReactiveFormsModule,
+  Validators,
+  AbstractControl,
+  ValidationErrors
+} from '@angular/forms';
+import { CommonModule } from '@angular/common';
+import { Router, RouterLink } from '@angular/router';
+import { MatCardModule } from '@angular/material/card';
+import { MatInputModule } from '@angular/material/input';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { first } from 'rxjs';
+
+@Component({
+  selector: 'app-register',
+  standalone: true,
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    MatCardModule,
+    MatInputModule,
+    MatButtonModule,
+    MatIconModule,
+    RouterLink,
+  ],
+  templateUrl: './register.html',
+  styleUrls: ['./register.css']
+})
+export class Register {
+  private fb = inject(FormBuilder);
+  private router = inject(Router);
+  
+  hidePassword = true;
+  hideConfirmPassword = true;
+  error: string | null = null;
+  loading = false;
+
+  userRegister = this.fb.group({
+    username: ['', [Validators.required, Validators.minLength(3)]],
+    email: ['', [Validators.required, Validators.email]],
+    password: ['', [Validators.required, Validators.minLength(6)]],
+    confirmPassword: ['', [Validators.required]]
+  }, {
+    validators: this.passwordMatchValidator
+  });
+
+  private passwordMatchValidator(control: AbstractControl): ValidationErrors | null {
+    const password = control.get('password');
+    const confirmPassword = control.get('confirmPassword');
+
+    if (password && confirmPassword && password.value !== confirmPassword.value) {
+      confirmPassword.setErrors({ passwordMismatch: true });
+      return { passwordMismatch: true };
+    }
+
+    return null;
+  }
+
+  async onSubmit(): Promise<void> {
+    if (this.userRegister.invalid || this.loading) {
+      return;
+    }
+
+    this.loading = true;
+    this.error = null;
+
+    try {
+      // TODO: Implement your registration logic here
+      const formData = this.userRegister.value;
+      // Call your auth service to register the user
+      // await this.authService.register(formData);
+      
+      this.router.navigate(['/login']);
+    } catch (err) {
+      this.error = err instanceof Error ? err.message : 'Registration failed';
+    } finally {
+      this.loading = false;
+    }
+  }
+}

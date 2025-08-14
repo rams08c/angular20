@@ -1,0 +1,236 @@
+<!-- components/dynamic-form/dynamic-form.component.html - Updated for Angular 19/20 -->
+
+<div class="dynamic-form-container mat-elevation-z2" [attr.data-theme]="formMetadata()?.theme || 'light'">
+  <!-- Loading State -->
+  @if (loading()) {
+  <mat-progress-spinner class="loading-spinner" mode="indeterminate" diameter="50">
+  </mat-progress-spinner>
+  }
+
+  <!-- Error State -->
+  @if (error()) {
+  <div class="error-message" role="alert">
+    <p>{{ error() }}</p>
+    <button (click)="loadFormMetadata()" class="retry-btn" type="button">
+      Retry
+    </button>
+  </div>
+  }
+
+  <!-- Form Content -->
+  @if (!loading() && !error() && formMetadata()) {
+  <div class="form-content">
+    <form [formGroup]="dynamicForm" (ngSubmit)="onSubmit()" novalidate
+      [attr.data-layout]="formMetadata()?.layout || 'vertical'">
+
+      <!-- Form Header -->
+      <div class="form-header">
+        <h2 id="form-title">{{ formMetadata()!.formTitle }}</h2>
+        @if (formMetadata()!.formDescription) {
+        <p class="form-description" id="form-description">
+          {{ formMetadata()!.formDescription }}
+        </p>
+        }
+      </div>
+
+      <!-- Form Sections -->
+      <div class="form-sections" role="main" aria-labelledby="form-title">
+        @for (section of getSortedSections(); track section.id) {
+        <div class="form-section" [ngClass]="section.cssClasses" [attr.data-section-id]="section.id">
+
+          <!-- Section Header -->
+          <div class="section-header">
+            @if (section.collapsible) {
+            <button type="button" class="section-toggle" (click)="toggleSection(section)"
+              [attr.aria-expanded]="!section.collapsed" [attr.aria-controls]="'section-' + section.id">
+              <span class="toggle-icon" [class.collapsed]="section.collapsed">▼</span>
+              <h3>{{ section.title }}</h3>
+            </button>
+            } @else {
+            <h3>{{ section.title }}</h3>
+            }
+            @if (section.description) {
+            <p class="section-description">{{ section.description }}</p>
+            }
+          </div>
+
+          <!-- Section Fields -->
+          <div class="section-fields" [id]="'section-' + section.id" [hidden]="section.collapsed">
+
+            @for (field of section.fields; track field.id) {
+            @if (isFieldVisible(field)) {
+            <div class="field-container" [ngClass]="field.cssClasses" [attr.data-field-type]="field.type">
+
+              <!-- Field Label -->
+              <label [for]="field.id" class="field-label" [class.required]="field.required">
+                {{ field.label }}
+                @if (field.required) {
+                <span class="required-asterisk" aria-label="required">*</span>
+                }
+              </label>
+
+              <!-- Help Text -->
+              @if (field.helpText) {
+              <div class="field-help" [id]="field.id + '-help'">
+                {{ field.helpText }}
+              </div>
+              }
+
+              <!-- Text Input -->
+              @if (field.type === 'text' || field.type === 'email' || field.type === 'password' || field.type === 'url'
+              || field.type === 'tel') {
+              <mat-form-field appearance="outline" class="form-field-full-width">
+                <mat-label>{{ field.label }}</mat-label>
+                <input matInput [id]="field.id" [type]="field.type" [placeholder]="field.placeholder || ''"
+                  [formControlName]="field.name" [readonly]="field.readonly"
+                  [attr.aria-label]="field.ariaLabel || field.label">
+                <mat-error *ngIf="getFieldErrors(field.name, field.validations).length > 0">
+                  {{ getFieldErrors(field.name, field.validations)[0] }}
+                </mat-error>
+              </mat-form-field>
+              }
+
+              <!-- Number Input -->
+              @if (field.type === 'number') {
+              <mat-form-field appearance="outline" class="form-field-full-width">
+                <mat-label>{{ field.label }}</mat-label>
+                <input matInput type="number" [id]="field.id" [placeholder]="field.placeholder || ''"
+                  [formControlName]="field.name" [readonly]="field.readonly" [min]="field.attributes?.['min']"
+                  [max]="field.attributes?.['max']" [step]="field.attributes?.['step']">
+                <mat-error *ngIf="getFieldErrors(field.name, field.validations).length > 0">
+                  {{ getFieldErrors(field.name, field.validations)[0] }}
+                </mat-error>
+              </mat-form-field>
+              }
+
+              <!-- Range Input -->
+              @if (field.type === 'range') {
+              <div class="range-container">
+                <mat-label>{{ field.label }}</mat-label>
+                <mat-slider [min]="field.attributes?.['min'] || 0" [max]="field.attributes?.['max'] || 100"
+                  [step]="field.attributes?.['step'] || 1" class="form-range-slider">
+                  <input matSliderThumb [formControlName]="field.name" [id]="field.id">
+                </mat-slider>
+                <div class="range-value">{{ getFieldValue(field.name) }}</div>
+              </div>
+              }
+
+              <!-- Date/Time Inputs -->
+              @if (field.type === 'date' || field.type === 'time' || field.type === 'datetime-local') {
+              <mat-form-field appearance="outline" class="form-field-full-width">
+                <mat-label>{{ field.label }}</mat-label>
+                <input matInput [id]="field.id" [type]="field.type" [formControlName]="field.name"
+                  [readonly]="field.readonly" [min]="field.attributes?.['min']" [max]="field.attributes?.['max']">
+                <mat-error *ngIf="getFieldErrors(field.name, field.validations).length > 0">
+                  {{ getFieldErrors(field.name, field.validations)[0] }}
+                </mat-error>
+              </mat-form-field>
+              }
+
+              <!-- Color Input -->
+              @if (field.type === 'color') {
+              <input [id]="field.id" type="color" [formControlName]="field.name"
+                [attr.aria-label]="field.ariaLabel || field.label" [attr.aria-describedby]="getAriaDescribedBy(field)"
+                class="form-color">
+              }
+
+              <!-- Textarea -->
+              @if (field.type === 'textarea') {
+              <mat-form-field appearance="outline" class="form-field-full-width">
+                <mat-label>{{ field.label }}</mat-label>
+                <textarea matInput [id]="field.id" [placeholder]="field.placeholder || ''"
+                  [formControlName]="field.name" [readonly]="field.readonly" [rows]="field.attributes?.['rows'] || 4"
+                  [maxlength]="field.attributes?.['maxlength']">
+                </textarea>
+                <mat-error *ngIf="getFieldErrors(field.name, field.validations).length > 0">
+                  {{ getFieldErrors(field.name, field.validations)[0] }}
+                </mat-error>
+              </mat-form-field>
+              }
+
+              <!-- Select Dropdown -->
+              @if (field.type === 'select') {
+              <mat-form-field appearance="outline" class="form-field-full-width">
+                <mat-label>{{ field.label }}</mat-label>
+                <mat-select [id]="field.id" [formControlName]="field.name">
+                  <mat-option value="">-- Select {{ field.label }} --</mat-option>
+                  @for (option of field.options; track option.value) {
+                  <mat-option [value]="option.value" [disabled]="option.disabled ?? false">
+                    {{ option.label }}
+                  </mat-option>
+                  }
+                </mat-select>
+                <mat-error *ngIf="getFieldErrors(field.name, field.validations).length > 0">
+                  {{ getFieldErrors(field.name, field.validations)[0] }}
+                </mat-error>
+              </mat-form-field>
+              }
+
+              <!-- Radio Buttons -->
+              @if (field.type === 'radio') {
+              <mat-radio-group [formControlName]="field.name" class="radio-group">
+                <mat-label class="field-label">{{ field.label }}</mat-label>
+                @for (option of field.options; track option.value) {
+                <mat-radio-button [value]="option.value" [disabled]="option.disabled ?? false">
+                  {{ option.label }}
+                </mat-radio-button>
+                }
+              </mat-radio-group>
+              }
+
+              <!-- Checkbox -->
+              @if (field.type === 'checkbox') {
+              <mat-checkbox [formControlName]="field.name" class="form-checkbox">
+                {{ field.label }}
+              </mat-checkbox>
+              }
+
+              <!-- File Input -->
+              @if (field.type === 'file') {
+              <div class="file-input-container">
+                <mat-label>{{ field.label }}</mat-label>
+                <button mat-stroked-button type="button" (click)="fileInput.click()">
+                  Choose File
+                </button>
+                <input #fileInput [id]="field.id" type="file" [accept]="field.attributes?.['accept']"
+                  [multiple]="field.attributes?.['multiple']" [attr.aria-label]="field.ariaLabel || field.label"
+                  (change)="onFileChange($event, field.name)" class="file-input-hidden">
+                @if (getFieldErrors(field.name, field.validations).length > 0) {
+                <mat-error>
+                  {{ getFieldErrors(field.name, field.validations)[0] }}
+                </mat-error>
+                }
+              </div>
+              }
+
+              <!-- Field Errors -->
+              @if (getFieldErrors(field.name, field.validations).length > 0) {
+              <div class="field-errors" [id]="field.id + '-error'" role="alert" aria-live="polite">
+                @for (error of getFieldErrors(field.name, field.validations); track error) {
+                <div class="error-message">
+                  {{ error }}
+                </div>
+                }
+              </div>
+              }
+            </div>
+            }
+            }
+          </div>
+        </div>
+        }
+      </div>
+
+      <!-- Form Actions -->
+      <div class="form-actions">
+        <button mat-stroked-button type="button" (click)="resetForm()" [disabled]="isFormDisabled()">
+          Reset
+        </button>
+        <button mat-raised-button color="primary" type="submit" [disabled]="dynamicForm.invalid || isFormDisabled()">
+          Submit
+        </button>
+      </div>
+    </form>
+  </div>
+  }
+</div>

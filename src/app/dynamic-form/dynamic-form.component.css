@@ -1,0 +1,237 @@
+/* Dynamic Form Container */
+.dynamic-form-container {
+  padding: 24px;
+  max-width: 800px;
+  margin: 24px auto;
+  background: var(--mat-card-background-color);
+}
+
+.form-field-full-width {
+  width: 100%;
+  margin-bottom: 16px;
+}
+
+.range-container {
+  display: flex;
+  flex-direction: column;
+  margin: 16px 0;
+  gap: 8px;
+}
+
+.form-range-slider {
+  width: 100%;
+}
+
+.range-value {
+  text-align: right;
+  color: var(--mat-primary-text);
+}
+
+.file-input-container {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 16px 0;
+}
+
+.file-input-hidden {
+  display: none;
+}
+
+.radio-group {
+  display: flex;
+  flex-direction: column;
+  margin: 16px 0;
+  gap: 12px;
+}
+
+mat-radio-button {
+  margin-right: 16px;
+}
+
+mat-checkbox {
+  margin: 16px 0;
+  display: block;
+}
+
+.form-actions {
+  display: flex;
+  gap: 16px;
+  margin-top: 32px;
+  justify-content: flex-end;
+}
+
+.section-header {
+  margin-bottom: 24px;
+}
+
+.field-label {
+  margin-bottom: 8px;
+  color: var(--mat-primary-text);
+  font-weight: 500;
+}
+
+.field-help {
+  font-size: 12px;
+  color: var(--mat-secondary-text);
+  margin-bottom: 8px;
+}
+
+/* Loading State */
+.loading-spinner {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 200px;
+}
+
+/* Error Card */
+.error-card {
+  margin: 16px;
+  text-align: center;
+
+  mat-icon {
+    font-size: 48px;
+    height: 48px;
+    width: 48px;
+    margin-bottom: 16px;
+  }
+
+  p {
+    margin: 16px 0;
+    color: var(--mat-warn-color);
+  }
+}
+
+/* Form Content */
+.form-content {
+  .mat-mdc-card-header {
+    margin-bottom: 24px;
+  }
+
+  .mat-mdc-card-title {
+    font-size: 24px;
+    font-weight: 500;
+  }
+
+  .mat-mdc-card-subtitle {
+    font-size: 16px;
+    margin-top: 8px;
+  }
+}
+
+/* Form Sections */
+.form-sections {
+  .mat-expansion-panel {
+    margin-bottom: 16px;
+  }
+
+  .mat-expansion-panel-header {
+    padding: 16px;
+  }
+
+  .mat-expansion-panel-header-title {
+    font-size: 18px;
+    font-weight: 500;
+  }
+
+  .mat-expansion-panel-header-description {
+    font-size: 14px;
+    color: var(--mat-secondary-text-color);
+  }
+}
+
+/* Field Container */
+.field-container {
+  margin-bottom: 16px;
+
+  .full-width {
+    width: 100%;
+  }
+
+  /* Radio Group */
+  .radio-group-container {
+    margin: 16px 0;
+
+    .radio-group-label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+
+    .mat-mdc-radio-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+  }
+
+  /* Checkbox */
+  .checkbox-field {
+    display: block;
+    margin: 16px 0;
+  }
+
+  /* File Input */
+  .file-input-container {
+    margin: 16px 0;
+
+    .hidden-file-input {
+      display: none;
+    }
+
+    button {
+      width: 100%;
+      padding: 16px;
+    }
+
+    mat-hint {
+      display: block;
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--mat-secondary-text-color);
+    }
+  }
+}
+
+/* Form Actions */
+.mat-mdc-card-actions {
+  padding: 16px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+/* Helper Text */
+mat-hint {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--mat-secondary-text-color);
+}
+
+/* Responsive Design */
+@media (max-width: 599px) {
+  .dynamic-form-container {
+    padding: 16px;
+    margin: 16px;
+  }
+
+  .form-content {
+    .mat-mdc-card-title {
+      font-size: 20px;
+    }
+
+    .mat-mdc-card-subtitle {
+      font-size: 14px;
+    }
+  }
+
+  .mat-mdc-card-actions {
+    flex-direction: column-reverse;
+
+    button {
+      width: 100%;
+    }
+  }
+}
